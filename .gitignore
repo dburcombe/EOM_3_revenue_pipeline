@@ -1,5 +1,2 @@
-.env
-__pycache__/
-.ipynb_checkpoints/
-.pytest_cache/
-data/output/
+# Created by venv; see https://docs.python.org/3/library/venv.html
+*

@@ -19,21 +19,18 @@ JOIN main.rental AS r
   ON r.rental_id = p.rental_id
 JOIN main.inventory AS i
   ON i.inventory_id = r.inventory_id
-WHERE p.payment_date >= :start
-  AND p.payment_date <= :end
 """
 
 
-def extract_payments(engine: Engine, start: str, end: str) -> pd.DataFrame:
+def extract_payments(engine: Engine) -> pd.DataFrame:
     """Every payment in the report period, with its rental's return date and store."""
     if is_postgres(engine):
-        return pd.read_sql(text(PAYMENTS_SQL), engine, params={"start": start, "end": end},
+        return pd.read_sql(text(PAYMENTS_SQL), engine,
                            parse_dates=["payment_date", "return_date"])
 
     # Offline fallback: the same columns, saved from the database as a CSV file
     payments = pd.read_csv(FALLBACK_PAYMENTS_CSV, parse_dates=["payment_date", "return_date"])
-    in_period = (payments["payment_date"] >= start) & (payments["payment_date"] <= end)
-    return payments[in_period]
+    return payments
 
 
 def extract_targets() -> pd.DataFrame:
